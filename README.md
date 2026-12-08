@@ -83,3 +83,14 @@ src/popup/                 # 工具栏弹窗
 
 - Chrome 内置 PDF 阅读器、`chrome://` 页面和 Chrome 网上应用店页面中无法注入脚本，划词不可用（可使用工具栏弹窗）。
 - 安装前已打开的页面会自动注入脚本；若划词无反应，刷新页面即可。
+
+## 发布新版本
+
+仓库配置了 GitHub Actions 自动发布（`.github/workflows/release.yml`）：
+
+1. 修改 `manifest.json` 中的 `version`（如 `1.0.1`）并提交推送。
+2. 打同名标签并推送：
+   ```bash
+   git tag v1.0.1 && git push origin v1.0.1
+   ```
+3. 工作流会校验标签与 `manifest.json` 版本一致、检查语法、打包 zip，并创建 GitHub Release（附带自动生成的更新日志）。

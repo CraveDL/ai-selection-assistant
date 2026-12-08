@@ -1,0 +1,57 @@
+name: Release
+
+# 推送 v* 标签（如 v1.0.1）时自动打包扩展并发布 GitHub Release
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 校验标签与 manifest.json 版本一致
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          VERSION="$(jq -r .version manifest.json)"
+          echo "tag=$TAG manifest=$VERSION"
+          if [ "$TAG" != "$VERSION" ]; then
+            echo "::error::标签 v$TAG 与 manifest.json 中的 version ($VERSION) 不一致，请先更新 manifest.json"
+            exit 1
+          fi
+
+      - name: 语法检查
+        run: for f in $(find src -name '*.js'); do node --check "$f"; done
+
+      - name: 打包
+        run: |
+          mkdir -p dist
+          ZIP="dist/ai-selection-assistant-${GITHUB_REF_NAME}.zip"
+          zip -r "$ZIP" manifest.json icons src README.md
+          unzip -l "$ZIP"
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+
+      - name: 发布 Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > notes.md <<'NOTES'
+          ### 安装
+          1. 下载下方的 zip 包并解压。
+          2. 打开 `chrome://extensions`，开启「开发者模式」。
+          3. 点击「加载已解压的扩展程序」，选择解压后的文件夹。
+          4. 在设置页添加服务商与模型，点「测试连接」确认可用。
+
+          详细说明见 [README](../../#readme)。
+          NOTES
+          sed -i 's/^          //' notes.md
+          gh release create "$GITHUB_REF_NAME" "$ZIP" \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file notes.md \
+            --generate-notes \
+            --verify-tag
