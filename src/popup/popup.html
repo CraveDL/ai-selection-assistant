@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>AI 划词助手</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <img src="../../icons/icon32.png" alt="" />
+    <b>AI 划词助手</b>
+    <span class="spacer"></span>
+    <button id="openOptions" class="icon" title="设置">⚙️</button>
+  </header>
+  <div class="tabs" id="tabs"></div>
+  <textarea id="input" rows="4" placeholder="输入或粘贴文本… (Ctrl/⌘ + Enter 运行)"></textarea>
+  <div class="bar">
+    <select id="model" title="模型"></select>
+    <button id="run" class="primary">运行</button>
+  </div>
+  <div id="output" class="output"></div>
+  <div class="bar foot">
+    <span id="meta" class="meta"></span>
+    <button id="copy" class="ghost" hidden>复制</button>
+  </div>
+  <script src="../shared/defaults.js"></script>
+  <script src="../shared/markdown.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

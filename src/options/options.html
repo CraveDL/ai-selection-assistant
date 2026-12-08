@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI 划词助手 · 设置</title>
+  <link rel="icon" href="../../icons/icon32.png" />
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><img src="../../icons/icon48.png" alt="" /><div><b>AI 划词助手</b><small>设置</small></div></div>
+    <nav>
+      <a href="#providers" data-tab="providers">🔌 服务商与模型</a>
+      <a href="#modes" data-tab="modes">🧠 功能与 Prompt</a>
+      <a href="#general" data-tab="general">⚙️ 通用设置</a>
+      <a href="#data" data-tab="data">💾 导入 / 导出</a>
+      <a href="#help" data-tab="help">❓ 使用帮助</a>
+    </nav>
+    <div class="save-state" id="saveState"></div>
+  </aside>
+
+  <main>
+    <!-- 服务商 -->
+    <section id="tab-providers" class="tab">
+      <header class="tab-head">
+        <h1>服务商与模型</h1>
+        <p>支持 OpenAI 兼容接口（DeepSeek、通义、Kimi、智谱、OpenRouter、Groq、llama.cpp、LM Studio、vLLM 等）、Anthropic Claude、Google Gemini 与 Ollama。</p>
+      </header>
+      <div class="split">
+        <div class="list-col">
+          <div class="list" id="providerList"></div>
+          <div class="add-row">
+            <select id="presetSelect"></select>
+            <button class="btn primary" id="addProvider">添加</button>
+          </div>
+        </div>
+        <div class="editor" id="providerEditor"></div>
+      </div>
+    </section>
+
+    <!-- 功能 -->
+    <section id="tab-modes" class="tab">
+      <header class="tab-head">
+        <h1>功能与 Prompt</h1>
+        <p>每个功能就是一组 Prompt。可修改内置功能，也可以新增自定义功能（会出现在面板标签与右键菜单中）。</p>
+      </header>
+      <div class="split">
+        <div class="list-col">
+          <div class="list" id="modeList"></div>
+          <div class="add-row"><button class="btn primary block" id="addMode">＋ 新建自定义功能</button></div>
+        </div>
+        <div class="editor" id="modeEditor"></div>
+      </div>
+    </section>
+
+    <!-- 通用 -->
+    <section id="tab-general" class="tab">
+      <header class="tab-head"><h1>通用设置</h1></header>
+      <div class="card form" id="generalForm"></div>
+    </section>
+
+    <!-- 数据 -->
+    <section id="tab-data" class="tab">
+      <header class="tab-head"><h1>导入 / 导出</h1></header>
+      <div class="card">
+        <h3>导出配置</h3>
+        <p class="muted">导出全部服务商、功能与设置为 JSON 文件。</p>
+        <label class="check"><input type="checkbox" id="exportKeys" /> 包含 API Key（请妥善保管导出的文件）</label>
+        <div class="row"><button class="btn primary" id="exportBtn">导出 JSON</button></div>
+      </div>
+      <div class="card">
+        <h3>导入配置</h3>
+        <p class="muted">导入会覆盖当前配置。未包含 API Key 的服务商将保留同 ID 服务商的现有 Key。</p>
+        <div class="row"><input type="file" id="importFile" accept="application/json,.json" /></div>
+      </div>
+      <div class="card danger">
+        <h3>恢复默认</h3>
+        <p class="muted">清空所有服务商、功能与设置，恢复初始状态。</p>
+        <div class="row"><button class="btn danger" id="resetAll">全部恢复默认</button></div>
+      </div>
+    </section>
+
+    <!-- 帮助 -->
+    <section id="tab-help" class="tab">
+      <header class="tab-head"><h1>使用帮助</h1></header>
+      <div class="card prose">
+        <h3>如何使用</h3>
+        <ul>
+          <li>在网页中选中文本，点击出现的悬浮图标即可打开面板（可在「通用设置」中改为自动弹出或按住修饰键触发）。</li>
+          <li>快捷键 <kbd>Alt</kbd>+<kbd>Q</kbd>：对当前选中文本打开面板（可在 <code>chrome://extensions/shortcuts</code> 修改）。</li>
+          <li>右键菜单「AI 划词」可直接选择某个功能。</li>
+          <li>点击工具栏图标可手动输入文本进行处理。</li>
+          <li>面板内可切换功能、切换模型、继续追问、复制、重新生成；在输入框中选中文本时还可「替换原文」。</li>
+          <li>选中单个单词时会自动使用「单词」功能（可关闭）。</li>
+        </ul>
+        <h3>本地模型</h3>
+        <ul>
+          <li><b>Ollama</b>：默认地址 <code>http://127.0.0.1:11434</code>，选择「Ollama（本地）」预设后点击「获取模型列表」。扩展会自动去掉请求的 Origin 头；若仍提示 403，请设置环境变量 <code>OLLAMA_ORIGINS=chrome-extension://*</code> 后重启 Ollama。</li>
+          <li><b>llama.cpp</b>：运行 <code>llama-server -m model.gguf --port 8080</code>，使用「llama.cpp server」预设，模型名可任意填写。</li>
+          <li><b>LM Studio</b>：在 Developer 中启动本地服务器（默认 1234 端口），使用「LM Studio」预设。</li>
+          <li>推理模型（DeepSeek-R1、QwQ、Qwen3 等）的思考内容会单独折叠显示。如需关闭 Ollama 思考，可在高级参数中填写 <code>{"think": false}</code>。</li>
+        </ul>
+        <h3>Prompt 变量</h3>
+        <table class="vars">
+          <tr><td><code>{{text}}</code></td><td>选中的文本</td></tr>
+          <tr><td><code>{{context}}</code></td><td>选中文本所在段落的上下文（与选中文本基本相同时为空）</td></tr>
+          <tr><td><code>{{input}}</code></td><td>用户在面板中输入的第一条消息（用于「自动运行」关闭的功能）</td></tr>
+          <tr><td><code>{{targetLang}}</code> / <code>{{secondLang}}</code></td><td>目标语言 / 第二语言</td></tr>
+          <tr><td><code>{{pageTitle}}</code> / <code>{{url}}</code></td><td>当前网页标题 / 地址</td></tr>
+          <tr><td><code>{{date}}</code></td><td>今天的日期</td></tr>
+          <tr><td><code>{{#var}}…{{/var}}</code></td><td>变量非空时才输出其中内容</td></tr>
+          <tr><td><code>{{^var}}…{{/var}}</code></td><td>变量为空时才输出其中内容</td></tr>
+        </table>
+        <h3>隐私</h3>
+        <p>所有配置（包括 API Key）仅保存在本机浏览器 <code>chrome.storage.local</code> 中。选中的文本只会发送给你配置的服务商。</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="../shared/defaults.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

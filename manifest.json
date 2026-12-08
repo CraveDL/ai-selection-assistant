@@ -1,0 +1,54 @@
+{
+  "manifest_version": 3,
+  "name": "AI 划词助手 - 翻译 / 语法解析 / 查词 / 改写 / 对话",
+  "short_name": "AI 划词",
+  "version": "1.0.0",
+  "description": "划词即用的 AI 助手：翻译、语法语义解析、单词释义、改写润色、追问对话。支持 OpenAI / Claude / Gemini / DeepSeek 等主流服务商，以及 Ollama、llama.cpp、LM Studio 等本地模型，Prompt 可完全自定义。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "AI 划词助手",
+    "default_popup": "src/popup/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "options_page": "src/options/options.html",
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "scripting",
+    "clipboardWrite",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": ["<all_urls>"],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/shared/defaults.js", "src/shared/markdown.js", "src/content/content.js"],
+      "run_at": "document_idle",
+      "all_frames": true,
+      "match_about_blank": true
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["src/content/panel.css", "icons/*.png"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "commands": {
+    "open-panel": {
+      "suggested_key": { "default": "Alt+Q", "mac": "Alt+Q" },
+      "description": "对选中文本打开 AI 面板"
+    }
+  }
+}
